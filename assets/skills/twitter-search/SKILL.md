@@ -6,16 +6,10 @@ Search Twitter for keywords using advanced search syntax, fetch up to 1000 relev
 
 ## Prerequisites
 
-**API Key Required**: Users must configure their Twitter API key from https://twitterapi.io
-
-The API key can be provided in three ways:
-1. **Environment variable** (recommended): Set `TWITTER_API_KEY` in your `~/.bashrc` or `~/.zshrc`
-   ```bash
-   echo 'export TWITTER_API_KEY="YOUR_TWITTER_API_KEY_HERE"' >> ~/.bashrc
-   source ~/.bashrc
-   ```
-2. **As an argument**: Use `--api-key YOUR_KEY` with the wrapper script
-3. **Passed directly**: As first argument to the Python script
+TwitterAPI.io discontinued service (HTTP 410). Export `BLIPBIRD_API_KEY` in the
+parent process for paid search. The wrapper inherits this variable without
+printing key fragments or passing the key as a Python argument. Explicit
+legacy arguments and `TWITTER_API_KEY` remain bound to the original service.
 
 ## Quick Start
 
@@ -24,11 +18,8 @@ The API key can be provided in three ways:
 The wrapper script automatically handles environment variable loading and dependency checks:
 
 ```bash
-# Basic search (uses TWITTER_API_KEY from shell config)
+# Basic search (uses BLIPBIRD_API_KEY from the environment)
 ./scripts/run_search.sh "AI"
-
-# With custom API key
-./scripts/run_search.sh "AI" --api-key YOUR_TWITTER_API_KEY_HERE
 
 # With options
 ./scripts/run_search.sh "\"Claude AI\"" --max-results 100 --format summary
@@ -41,39 +32,39 @@ The wrapper script automatically handles environment variable loading and depend
 
 ```bash
 # Search for a keyword
-scripts/twitter_search.py "$API_KEY" "AI"
+scripts/twitter_search.py "AI"
 
 # Search with multiple keywords
-scripts/twitter_search.py "$API_KEY" "\"ChatGPT\" OR \"Claude AI\""
+scripts/twitter_search.py "\"ChatGPT\" OR \"Claude AI\""
 
 # Search from specific user
-scripts/twitter_search.py "$API_KEY" "from:elonmusk"
+scripts/twitter_search.py "from:elonmusk"
 
 # Search with date range
-scripts/twitter_search.py "$API_KEY" "Bitcoin since:2024-01-01"
+scripts/twitter_search.py "Bitcoin since:2024-01-01"
 ```
 
 ### Advanced Queries
 
 ```bash
 # Complex query: AI tweets from verified users, English only
-scripts/twitter_search.py "$API_KEY" "AI OR \"machine learning\" lang:en filter:verified"
+scripts/twitter_search.py "AI OR \"machine learning\" lang:en filter:verified"
 
 # Recent crypto tweets with minimum engagement
-scripts/twitter_search.py "$API_KEY" "Bitcoin min_retweets:10 lang:en"
+scripts/twitter_search.py "Bitcoin min_retweets:10 lang:en"
 
 # From specific influencers
-scripts/twitter_search.py "$API_KEY" "from:elonmusk OR from:VitalikButerin since:2024-01-01"
+scripts/twitter_search.py "from:elonmusk OR from:VitalikButerin since:2024-01-01"
 ```
 
 ### Output Format
 
 ```bash
 # Full JSON with all tweets
-scripts/twitter_search.py "$API_KEY" "AI" --format json
+scripts/twitter_search.py "AI" --format json
 
 # Summary with statistics (default)
-scripts/twitter_search.py "$API_KEY" "AI" --format summary
+scripts/twitter_search.py "AI" --format summary
 ```
 
 ### Options
@@ -116,7 +107,7 @@ Use [Twitter Advanced Search](https://github.com/igorbrigadir/twitter-advanced-s
 Execute the search script:
 
 ```bash
-scripts/twitter_search.py "$API_KEY" "YOUR_QUERY" --max-results 1000 --query-type Top
+scripts/twitter_search.py "YOUR_QUERY" --max-results 1000 --query-type Top
 ```
 
 **Important**: Default is 1000 tweets maximum. The script automatically:
@@ -242,7 +233,7 @@ from:competitor1 OR from:competitor2 since:2024-01-01
 ### scripts/run_search.sh (Wrapper Script)
 
 Convenience wrapper that handles environment variable loading and dependency checks:
-- Automatically loads `TWITTER_API_KEY` from `~/.bashrc` or `~/.zshrc`
+- Reads exported keys from the process environment
 - Checks Python availability and installs missing dependencies
 - Provides user-friendly error messages
 - Supports all command-line options from the Python script
@@ -253,7 +244,7 @@ Convenience wrapper that handles environment variable loading and dependency che
 ```
 
 **Options**:
-- `--api-key KEY`: Override environment variable API key
+- `--api-key KEY`: Override with a legacy TwitterAPI.io key
 - `--max-results N`: Maximum tweets to fetch (default: 1000)
 - `--query-type Latest|Top`: Sort order (default: Top)
 - `--format json|summary`: Output format (default: json)
@@ -269,7 +260,7 @@ Executable Python script that:
 
 **Usage**:
 ```bash
-scripts/twitter_search.py <api_key> <query> [options]
+scripts/twitter_search.py <query> [options]
 ```
 
 ### references/twitter_api.md
