@@ -28,33 +28,6 @@ warn() {
     echo -e "${YELLOW}Warning: $1${NC}" >&2
 }
 
-# Check if TWITTER_API_KEY is set
-if [[ -z "$TWITTER_API_KEY" ]]; then
-    # Try to source .bashrc to get the API key
-    if [[ -f "$HOME/.bashrc" ]]; then
-        # Source .bashrc and extract TWITTER_API_KEY
-        eval "$(grep -E '^export TWITTER_API_KEY=' "$HOME/.bashrc" 2>/dev/null || true)"
-    fi
-
-    # Still not set? Try .zshrc
-    if [[ -z "$TWITTER_API_KEY" && -f "$HOME/.zshrc" ]]; then
-        eval "$(grep -E '^export TWITTER_API_KEY=' "$HOME/.zshrc" 2>/dev/null || true)"
-    fi
-
-    # If still not set, show error
-    if [[ -z "$TWITTER_API_KEY" ]]; then
-        error_exit "TWITTER_API_KEY is not set. Please set it in your shell config or pass as --api-key argument.
-
-Get your API key from: https://twitterapi.io
-
-To set it permanently:
-  echo 'export TWITTER_API_KEY=\"your_key_here\"' >> ~/.bashrc
-  source ~/.bashrc"
-    fi
-
-    warn "TWITTER_API_KEY loaded from shell config file"
-fi
-
 # Check Python is available
 if ! command -v python3 &> /dev/null; then
     error_exit "python3 is not installed. Please install Python 3."
@@ -109,7 +82,10 @@ done
 
 # Use provided API key or environment variable
 if [[ -n "$API_KEY" ]]; then
-    TWITTER_API_KEY="$API_KEY"
+    export TWITTER_API_KEY="$API_KEY"
+    unset BLIPBIRD_API_KEY
+elif [[ -z "$BLIPBIRD_API_KEY" && -z "$TWITTER_API_KEY" ]]; then
+    error_exit "Set BLIPBIRD_API_KEY before running search."
 fi
 
 # Validate query
@@ -123,18 +99,14 @@ Examples:
   $0 \"Bitcoin\" --query-type Latest --format summary"
 fi
 
-# Display mask for API key (show only first 8 chars)
-API_KEY_MASK="${TWITTER_API_KEY:0:8}..."
-
 echo -e "${GREEN}Twitter Search Analysis${NC}" >&2
 echo "Query: $QUERY" >&2
 echo "Max Results: $MAX_RESULTS" >&2
 echo "Query Type: $QUERY_TYPE" >&2
-echo "API Key: $API_KEY_MASK" >&2
 echo "---" >&2
 
 # Run the Python script
-python3 "$SCRIPT_DIR/twitter_search.py" "$TWITTER_API_KEY" "$QUERY" \
+python3 "$SCRIPT_DIR/twitter_search.py" "$QUERY" \
     --max-results "$MAX_RESULTS" \
     --query-type "$QUERY_TYPE" \
     --format "$FORMAT"
